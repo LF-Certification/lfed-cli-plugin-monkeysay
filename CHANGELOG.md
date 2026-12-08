@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-08
+
+### Features
+
+- [**breaking**] Adopt lfed SDK v0.2.0
+
+### Miscellaneous
+
+- *(release)* Bump minor on breaking change pre-1.0.0
+
 ## [0.1.0] - 2026-11-06
 
 ### Features
