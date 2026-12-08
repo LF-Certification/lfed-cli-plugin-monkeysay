@@ -2,10 +2,10 @@ package cmd
 
 import (
 	"encoding/json"
-	"reflect"
 	"strings"
 	"testing"
 
+	"go.ed.linuxfoundation.org/lfed/sdk/clierr"
 	"go.ed.linuxfoundation.org/lfed/sdk/iostreams"
 	"go.ed.linuxfoundation.org/lfed/sdk/plugin"
 )
@@ -55,7 +55,7 @@ func TestRoot(t *testing.T) {
 	})
 
 	t.Run("json", func(t *testing.T) {
-		out, _, err := run(t, "", false, "-o", "json", "hi")
+		out, _, err := run(t, "", false, "--json", "hi")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,11 +83,11 @@ func TestRoot(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected an error")
 		}
-		// The SDK exits 2 only for its own flag error type. A flag parse
-		// error carries that type; ours MUST carry the same one.
-		_, _, flagErr := run(t, "", false, "--no-such-flag")
-		if flagErr == nil || reflect.TypeOf(err) != reflect.TypeOf(flagErr) {
-			t.Errorf("error %T is not a usage error like %T", err, flagErr)
+		if clierr.CodeOf(err) != clierr.Usage {
+			t.Errorf("error code %q, want %q", clierr.CodeOf(err), clierr.Usage)
+		}
+		if got, want := clierr.RunOf(err), "lfed-monkeysay --help"; got != want {
+			t.Errorf("run command %q, want %q", got, want)
 		}
 		if out != "" {
 			t.Errorf("unexpected output %q", out)

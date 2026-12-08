@@ -2,13 +2,13 @@
 package cmd
 
 import (
-	"errors"
 	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
 	"go.ed.linuxfoundation.org/lfed/sdk/iostreams"
 	"go.ed.linuxfoundation.org/lfed/sdk/plugin"
+	"go.ed.linuxfoundation.org/lfed/sdk/usage"
 
 	"github.com/LF-Certification/lfed-cli-plugin-monkeysay/internal/monkey"
 )
@@ -31,7 +31,8 @@ func New(ios *iostreams.IOStreams) *cobra.Command {
 Without arguments the message is read from standard input.`,
 		Example: `  lfed monkeysay hello world
   echo hello | lfed monkeysay
-  lfed monkeysay -o json --jq .text hello`,
+  lfed monkeysay --json hello
+  lfed monkeysay --jq .text hello`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			text, err := message(cmd, ios, args)
 			if err != nil {
@@ -61,8 +62,8 @@ func message(cmd *cobra.Command, ios *iostreams.IOStreams, args []string) (strin
 		return strings.Join(args, " "), nil
 	}
 	if ios.IsStdinTTY() {
-		// The SDK flag error func marks the error as a usage error: exit code 2.
-		return "", cmd.FlagErrorFunc()(cmd, errors.New("no text given and standard input is a terminal"))
+		// A usage error exits with code 2 and names the help command.
+		return "", usage.Errorf(cmd, "no text given and standard input is a terminal")
 	}
 	b, err := io.ReadAll(cmd.InOrStdin())
 	if err != nil {

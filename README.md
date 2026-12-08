@@ -16,8 +16,22 @@ lfed plugin install monkeysay
 lfed monkeysay hello world
 echo hello | lfed monkeysay
 lfed monkeysay --width 20 "a longer message that wraps"
-lfed monkeysay -o json --jq .text hello
+lfed monkeysay --json hello
+lfed monkeysay --jq .text hello
 ```
+
+## SDK contract
+
+`plugin.Serve` adds the flags `--json`, `--jq`, `--quiet`, `--verbose` and `--no-color` to every command.
+A plugin MUST NOT define a flag with one of these names.
+`--jq` implies `--json`.
+`--help --json` prints the command tree as JSON at any depth.
+
+Return a `clierr` error to set the exit code: usage 2, login required 3, not found 4, conflict 5, untrusted 6.
+Any other error exits 1.
+An exit code that the plugin defines MUST be 10 or more.
+
+A flag that makes a command change nothing MUST be named `--dry-run`.
 
 ## Develop
 
