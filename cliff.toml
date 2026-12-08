@@ -28,6 +28,10 @@ footer = """
 trim = true
 render_always = true
 
+# The plugin is below 1.0.0. A breaking change bumps the minor version.
+[bump]
+breaking_always_bump_major = false
+
 [git]
 conventional_commits = true
 filter_unconventional = true
